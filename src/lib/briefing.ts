@@ -5,6 +5,7 @@ import { activeNovenas, dayLabel } from './novena-days'
 import { mysteriesFor } from './rosary'
 import { getQuotes, quoteFor } from './quotes'
 import { formatLong } from './liturgical'
+import type { Novena } from './types'
 
 const SITE = SITE_URL
 
@@ -47,6 +48,22 @@ export async function whatsappBriefing(date: string): Promise<string> {
   const post = posts[0]
   if (post) lines.push('', '📝 *From our blog*', post.title, `👉 ${SITE}/blog/${post.slug}`)
   lines.push('', `🧠 Test your faith in *Quiz Time*: ${SITE}/quiz`)
+  lines.push('', 'Please share with family and friends. God bless you! 🕊️')
+  return lines.join('\n')
+}
+
+/** One stand-alone social post for a single novena's day — its own picture and caption, unlike the all-in-one briefing above. */
+export function novenaDayPost(n: Novena, day: number): string {
+  const lines: string[] = [`🕯️ *${n.title}*`]
+  const when = [n.feast_name, formatLong(n.feast_date)].filter(Boolean).join(' · ')
+  if (when) lines.push(`_Feast: ${when}_`)
+  lines.push('', `*${dayLabel(n, day)}*`)
+  const today = (n.days ?? []).find((d) => d.day === day)
+  if (today?.title) lines.push(`_${today.title}_`)
+  const snippet = (today?.prayer_md ?? n.intro_md ?? '').replace(/[*_#>`]/g, '').split('\n\n')[0].split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim()
+  if (snippet) lines.push('', snippet)
+  if (n.invitation_md) lines.push('', n.invitation_md.replace(/[*_#>`]/g, '').trim())
+  lines.push('', `🙏 Pray with us today:`, `👉 ${SITE}/novenas/${n.slug}?day=${day}`)
   lines.push('', 'Please share with family and friends. God bless you! 🕊️')
   return lines.join('\n')
 }
