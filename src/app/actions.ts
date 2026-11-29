@@ -26,14 +26,18 @@ export async function submitPrayerRequest(_: RequestState, form: FormData): Prom
 
   const db = publicClient()
   if (!db) return { ok: false, message: 'Prayer requests are not open yet. Please try again soon.' }
-  const { data, error } = await db.from('prayer_requests').insert({
-    name: name || null, email: email || null, country: country || null, body, is_private: isPrivate,
+  // Generated here, not read back: anon has no SELECT policy on this table (by design, so
+  // visitors can't browse each other's private requests), so .select().single() after
+  // insert would fail RLS even on a successful insert.
+  const id = crypto.randomUUID()
+  const { error } = await db.from('prayer_requests').insert({
+    id, name: name || null, email: email || null, country: country || null, body, is_private: isPrivate,
     parish_name: parishName || null,
-  }).select('id').single()
+  })
   if (error) { console.error('prayer_requests insert failed:', error.message); return { ok: false, message: 'Something went wrong. Please try again.' } }
   return {
     ok: true,
-    id: data?.id,
+    id,
     name,
     isPrivate,
     message: isPrivate
