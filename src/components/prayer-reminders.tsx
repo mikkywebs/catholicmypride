@@ -21,6 +21,7 @@ async function registration() {
 
 export function PrayerReminders({ tone = 'light', onlyOffer = false }: { tone?: 'light' | 'dark'; onlyOffer?: boolean }) {
   const [state, setState] = useState<State>('loading')
+  const [errMsg, setErrMsg] = useState('')
 
   useEffect(() => {
     let cancelled = false
@@ -36,13 +37,25 @@ export function PrayerReminders({ tone = 'light', onlyOffer = false }: { tone?: 
 
   const turnOn = async () => {
     setState('busy')
+    setErrMsg('')
     try {
       if ((await Notification.requestPermission()) !== 'granted') return setState('denied')
       const reg = await registration()
       await navigator.serviceWorker.ready
-      const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(KEY) }))
+      let sub: PushSubscription
+      try {
+        sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(KEY) }))
+      } catch {
+        setErrMsg('Your phone would not register with the notification service.')
+        throw 0
+      }
       const res = await fetch('/api/push/subscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) })
-      setState(res.ok ? 'on' : 'error')
+      if (!res.ok) {
+        const j: { reason?: string } = await res.json().catch(() => ({}))
+        setErrMsg(j.reason ? `Could not save it on our end (${j.reason}).` : 'Could not save it on our end.')
+        throw 0
+      }
+      setState('on')
     } catch { setState('error') }
   }
 
@@ -74,7 +87,7 @@ export function PrayerReminders({ tone = 'light', onlyOffer = false }: { tone?: 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" onClick={turnOn} disabled={state === 'busy'} className={`${btn} bg-gold text-[#1f2430] disabled:opacity-60`}>🔔 Remind me at prayer times</button>
-      {state === 'error' && <span className={`text-[14px] ${muted}`}>That didn’t work. Please try again.</span>}
+      {state === 'error' && <span className={`text-[14px] ${muted}`}>{errMsg || 'That didn’t work. Please try again.'}</span>}
     </span>
   )
 }

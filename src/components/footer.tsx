@@ -35,8 +35,8 @@ export function Footer({ s, flags }: { s: Settings; flags: Flags }) {
 
   return (
     <footer className="border-t border-footer-line bg-footer text-[15px] text-muted">
-      <div className="border-b border-footer-line px-6 py-6">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-3 text-center md:flex-row md:justify-between md:text-left">
+      <div className="border-b border-footer-line px-6 py-6 md:hidden">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-3 text-center">
           <span><strong className="text-ink">Pray with us at set times.</strong> Get a reminder on your phone for the Angelus and our other daily prayers, even when the site is closed.</span>
           <PrayerReminders />
         </div>

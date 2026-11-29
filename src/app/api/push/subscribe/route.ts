@@ -8,7 +8,8 @@ export async function POST(req: NextRequest) {
   try { b = await req.json() } catch {}
   if (!db || !b.endpoint?.startsWith('https://') || !b.keys?.p256dh || !b.keys?.auth) return Response.json({ ok: false }, { status: 400 })
   const { error } = await db.rpc('push_subscribe', { p_endpoint: b.endpoint, p_p256dh: b.keys.p256dh, p_auth: b.keys.auth, p_tz: b.tz ?? 'UTC' })
-  return Response.json({ ok: !error }, { status: error ? 500 : 200 })
+  if (error) console.error('push_subscribe failed:', error.message)
+  return Response.json({ ok: !error, reason: error?.message }, { status: error ? 500 : 200 })
 }
 
 export async function DELETE(req: NextRequest) {
