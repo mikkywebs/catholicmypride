@@ -4,7 +4,7 @@ import { publicClient } from '@/lib/supabase/public'
 import { LINK_PATTERN } from '@/lib/format'
 import { COUNTRIES } from '@/lib/countries'
 
-export type RequestState = { ok: boolean; message: string } | null
+export type RequestState = { ok: boolean; message: string; id?: string; name?: string; isPrivate?: boolean } | null
 
 /** Public prayer request form. Links are rejected here and again by the database. */
 export async function submitPrayerRequest(_: RequestState, form: FormData): Promise<RequestState> {
@@ -16,6 +16,8 @@ export async function submitPrayerRequest(_: RequestState, form: FormData): Prom
   const country = String(form.get('country') ?? '').trim()
   const body = String(form.get('body') ?? '').trim()
   const isPrivate = form.get('private') === 'on'
+  const dioceseId = String(form.get('diocese_id') ?? '').trim()
+  const churchId = String(form.get('church_id') ?? '').trim()
 
   if (body.length < 3) return { ok: false, message: 'Please write your prayer intention.' }
   if (body.length > 2000) return { ok: false, message: 'Please keep your intention under 2,000 characters.' }
@@ -25,12 +27,16 @@ export async function submitPrayerRequest(_: RequestState, form: FormData): Prom
 
   const db = publicClient()
   if (!db) return { ok: false, message: 'Prayer requests are not open yet. Please try again soon.' }
-  const { error } = await db.from('prayer_requests').insert({
+  const { data, error } = await db.from('prayer_requests').insert({
     name: name || null, email: email || null, country: country || null, body, is_private: isPrivate,
-  })
+    diocese_id: dioceseId || null, church_id: churchId || null,
+  }).select('id').single()
   if (error) return { ok: false, message: 'Something went wrong. Please try again.' }
   return {
     ok: true,
+    id: data?.id,
+    name,
+    isPrivate,
     message: isPrivate
       ? 'Thank you. Your private intention has reached our prayer team.'
       : 'Thank you. Your intention will appear on the Prayer Wall once our team approves it.',

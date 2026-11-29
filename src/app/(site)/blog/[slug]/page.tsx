@@ -10,6 +10,7 @@ import { Breadcrumb, Chip, Featured, Prose, ReadTime } from '@/components/ui'
 import { getPost, getRelatedPosts, getSettings } from '@/lib/data'
 import { dateLabel, duration, mdWithToc, parseSources, readMinutes, splitAfterFirstParagraph } from '@/lib/format'
 import { TableOfContents } from '@/components/toc'
+import { ParishNudge } from '@/components/parish-nudge'
 import { isNews } from '@/lib/news'
 import { YouTubeEmbed } from '@/components/youtube-embed'
 
@@ -83,6 +84,7 @@ async function Content({ params }: { params: PageProps<'/blog/[slug]'>['params']
       )}
       {p.tags.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Tags">{p.tags.map((t) => <Chip key={t}>{t}</Chip>)}</div>}
       <Reactions type="post" id={p.id} kinds={['love', 'amen', 'thumbs']} title="Did this bless you?" />
+      <ParishNudge />
       <StayConnected s={{ whatsapp_channel_url: s.whatsapp_channel_url, youtube_url: s.youtube_url, facebook_url: s.facebook_url, x_url: s.x_url }} />
       <p className="m-0 rounded-2xl border border-line bg-surface px-6 py-4 text-center text-[15px] text-muted">{news ? <>📰 Have news from your parish or diocese? <Link href="/write-for-us" className="font-semibold">Send it to us</Link></> : <>✍️ Would you like to write for Catholic My Pride? <Link href="/write-for-us" className="font-semibold">Share your article</Link></>}</p>
       <div className="flex flex-col gap-2 border-t border-line pt-4"><strong>Found this helpful? Share it.</strong><ShareBar title={p.title} /></div>

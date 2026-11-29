@@ -1,8 +1,12 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 import { PrayButton } from '@/components/pray-button'
 import { PrayerForm } from '@/components/prayer-form'
 import { Eyebrow, H1 } from '@/components/ui'
-import { getPrayerWall } from '@/lib/data'
+import { connection } from 'next/server'
+import { getChurches, getDioceses, getPrayerWall, getSettings } from '@/lib/data'
+import { seasonTheme } from '@/lib/season-theme'
+import { todayISO } from '@/lib/liturgical'
 import type { PublicPrayerRequest } from '@/lib/types'
 
 export const metadata: Metadata = {
@@ -17,8 +21,14 @@ function dayHeading(key: string, newest: string) {
   return new Date(key + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 }
 
-export default async function Page() {
-  const wall = await getPrayerWall(60)
+export default function Page() {
+  return <Suspense fallback={<div className="h-96" />}><Content /></Suspense>
+}
+
+async function Content() {
+  await connection()
+  const [wall, dioceses, churches, settings] = await Promise.all([getPrayerWall(60), getDioceses(), getChurches(), getSettings()])
+  const theme = seasonTheme(todayISO(), settings.seasonal_theme ?? 'auto')
   const groups: { key: string; items: PublicPrayerRequest[] }[] = []
   for (const r of wall) {
     const k = dayKey(r.created_at)
@@ -34,7 +44,11 @@ export default async function Page() {
             <H1>Let us pray for you</H1>
             <p className="m-0 text-muted">Share your intention. Public requests appear on the Prayer Wall below after our team approves them. Private requests are seen only by the prayer team.</p>
           </div>
-          <PrayerForm />
+          <PrayerForm
+            dioceses={dioceses.map(({ id, name, kind, country, province }) => ({ id, name, kind, country, province }))}
+            churches={churches.map(({ id, name, diocese_id }) => ({ id, name, diocese_id }))}
+            theme={theme}
+          />
         </div>
       </section>
       <section id="wall" className="mx-auto flex w-full max-w-[900px] flex-col gap-7 px-6 pb-[72px]">

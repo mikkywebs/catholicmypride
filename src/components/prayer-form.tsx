@@ -5,11 +5,17 @@ import { submitPrayerRequest, type RequestState } from '@/app/actions'
 import { COUNTRIES } from '@/lib/countries'
 import { LINK_PATTERN } from '@/lib/text'
 import { ChevronDown } from './icons'
+import { ParishPicker } from './parish-picker'
+import { PrayerThanks } from './prayer-thanks'
+import type { Church, Diocese } from '@/lib/types'
+import type { SeasonTheme } from '@/lib/season-theme'
 
 const field = 'min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-ink'
 
-export function CountryPicker({ id = 'pr-country', required = false, label = 'Country' }: { id?: string; required?: boolean; label?: string }) {
-  const [q, setQ] = useState('')
+export function CountryPicker({ id = 'pr-country', required = false, label = 'Country', value, onChange }: { id?: string; required?: boolean; label?: string; value?: string; onChange?: (v: string) => void }) {
+  const [internal, setInternal] = useState('')
+  const q = value ?? internal
+  const setQ = (v: string) => { setInternal(v); onChange?.(v) }
   const [open, setOpen] = useState(false)
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase()
@@ -51,13 +57,18 @@ export function CountryPicker({ id = 'pr-country', required = false, label = 'Co
   )
 }
 
-export function PrayerForm() {
+type D = Pick<Diocese, 'id' | 'name' | 'kind' | 'country' | 'province'>
+type C = Pick<Church, 'id' | 'name' | 'diocese_id'>
+
+export function PrayerForm({ dioceses = [], churches = [], theme = null }: { dioceses?: D[]; churches?: C[]; theme?: SeasonTheme | null }) {
   const [state, action, pending] = useActionState<RequestState, FormData>(submitPrayerRequest, null)
   const [text, setText] = useState('')
+  const [name, setName] = useState('')
+  const [country, setCountry] = useState('')
   const hasLink = LINK_PATTERN.test(text)
 
   if (state?.ok) {
-    return <div role="status" className="flex-1 basis-[460px] rounded-2xl border border-line bg-surface p-9 text-lg">{state.message}</div>
+    return <PrayerThanks name={name} body={text} isPrivate={Boolean(state.isPrivate)} id={state.id} message={state.message} theme={theme} />
   }
 
   return (
@@ -66,10 +77,11 @@ export function PrayerForm() {
       <div className="flex flex-wrap gap-4">
         <div className="flex flex-1 basis-52 flex-col gap-1.5">
           <label htmlFor="pr-name" className="text-sm font-semibold">Name (optional)</label>
-          <input id="pr-name" name="name" className={field} maxLength={80} />
+          <input id="pr-name" name="name" value={name} onChange={(e) => setName(e.target.value)} className={field} maxLength={80} />
         </div>
-        <CountryPicker />
+        <CountryPicker value={country} onChange={setCountry} />
       </div>
+      {dioceses.length > 0 && <ParishPicker country={country} dioceses={dioceses} churches={churches} />}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="pr-email" className="text-sm font-semibold">Email (optional, for a reply)</label>
         <input id="pr-email" name="email" type="email" className={field} />
