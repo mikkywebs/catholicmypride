@@ -17,7 +17,7 @@ export default async function Page(props: PageProps<'/admin/prayer-requests'>) {
   const isPrivateTab = tab === 'private'
   const statusTab = isPrivateTab ? 'pending' : tab
 
-  let q = db.from('prayer_requests').select('*, diocese:dioceses(name, kind), church:churches(name)').eq('is_private', isPrivateTab).eq('status', statusTab).order('created_at', { ascending: false }).limit(200)
+  let q = db.from('prayer_requests').select('*').eq('is_private', isPrivateTab).eq('status', statusTab).order('created_at', { ascending: false }).limit(200)
   if (country) q = q.eq('country', country)
   const qc = db.from('prayer_requests').select('country').eq('is_private', isPrivateTab).eq('status', statusTab)
   const [{ data: rows }, { data: countryRows }] = await Promise.all([q, qc])
@@ -58,7 +58,7 @@ export default async function Page(props: PageProps<'/admin/prayer-requests'>) {
             </div>
             <span className="text-sm text-muted">{new Date(r.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</span>
           </div>
-          {(r.church?.name || r.diocese?.name) && <p className="m-0 text-[14px] text-muted">Parish: {r.church?.name ?? '—'}{r.diocese?.name ? ` · ${r.diocese.kind} of ${r.diocese.name}` : ''}</p>}
+          {r.parish_name && <p className="m-0 text-[14px] text-muted">Parish: {r.parish_name}</p>}
           <p className="m-0 whitespace-pre-line text-[17px] leading-relaxed">{r.body}</p>
           <div className="flex flex-wrap gap-2.5 pt-1">
             {!r.is_private && r.status === 'pending' && <form action={moderateRequest.bind(null, r.id, 'approved')}><button className={`${btn} bg-[#2e7d4f] text-white`}>Approve &amp; publish</button></form>}

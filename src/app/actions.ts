@@ -14,14 +14,13 @@ export async function submitPrayerRequest(_: RequestState, form: FormData): Prom
   const name = String(form.get('name') ?? '').trim().slice(0, 80)
   const email = String(form.get('email') ?? '').trim().slice(0, 120)
   const country = String(form.get('country') ?? '').trim()
+  const parishName = String(form.get('parish_name') ?? '').trim().slice(0, 160)
   const body = String(form.get('body') ?? '').trim()
   const isPrivate = form.get('private') === 'on'
-  const dioceseId = String(form.get('diocese_id') ?? '').trim()
-  const churchId = String(form.get('church_id') ?? '').trim()
 
   if (body.length < 3) return { ok: false, message: 'Please write your prayer intention.' }
   if (body.length > 2000) return { ok: false, message: 'Please keep your intention under 2,000 characters.' }
-  if (LINK_PATTERN.test(body) || LINK_PATTERN.test(name)) return { ok: false, message: "Links and web addresses aren't allowed. Please remove them to send your request." }
+  if (LINK_PATTERN.test(body) || LINK_PATTERN.test(name) || LINK_PATTERN.test(parishName)) return { ok: false, message: "Links and web addresses aren't allowed. Please remove them to send your request." }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, message: 'Please check your email address.' }
   if (country && !COUNTRIES.includes(country)) return { ok: false, message: 'Please choose your country from the list.' }
 
@@ -29,7 +28,7 @@ export async function submitPrayerRequest(_: RequestState, form: FormData): Prom
   if (!db) return { ok: false, message: 'Prayer requests are not open yet. Please try again soon.' }
   const { data, error } = await db.from('prayer_requests').insert({
     name: name || null, email: email || null, country: country || null, body, is_private: isPrivate,
-    diocese_id: dioceseId || null, church_id: churchId || null,
+    parish_name: parishName || null,
   }).select('id').single()
   if (error) return { ok: false, message: 'Something went wrong. Please try again.' }
   return {

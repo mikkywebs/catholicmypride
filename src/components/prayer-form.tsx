@@ -5,9 +5,7 @@ import { submitPrayerRequest, type RequestState } from '@/app/actions'
 import { COUNTRIES } from '@/lib/countries'
 import { LINK_PATTERN } from '@/lib/text'
 import { ChevronDown } from './icons'
-import { ParishPicker } from './parish-picker'
 import { PrayerThanks } from './prayer-thanks'
-import type { Church, Diocese } from '@/lib/types'
 import type { SeasonTheme } from '@/lib/season-theme'
 
 const field = 'min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-ink'
@@ -57,14 +55,10 @@ export function CountryPicker({ id = 'pr-country', required = false, label = 'Co
   )
 }
 
-type D = Pick<Diocese, 'id' | 'name' | 'kind' | 'country' | 'province'>
-type C = Pick<Church, 'id' | 'name' | 'diocese_id'>
-
-export function PrayerForm({ dioceses = [], churches = [], theme = null }: { dioceses?: D[]; churches?: C[]; theme?: SeasonTheme | null }) {
+export function PrayerForm({ theme = null }: { theme?: SeasonTheme | null }) {
   const [state, action, pending] = useActionState<RequestState, FormData>(submitPrayerRequest, null)
   const [text, setText] = useState('')
   const [name, setName] = useState('')
-  const [country, setCountry] = useState('')
   const hasLink = LINK_PATTERN.test(text)
 
   if (state?.ok) {
@@ -79,9 +73,12 @@ export function PrayerForm({ dioceses = [], churches = [], theme = null }: { dio
           <label htmlFor="pr-name" className="text-sm font-semibold">Name (optional)</label>
           <input id="pr-name" name="name" value={name} onChange={(e) => setName(e.target.value)} className={field} maxLength={80} />
         </div>
-        <CountryPicker value={country} onChange={setCountry} />
+        <CountryPicker />
       </div>
-      {dioceses.length > 0 && <ParishPicker country={country} dioceses={dioceses} churches={churches} />}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="pr-parish" className="text-sm font-semibold">Your parish (optional)</label>
+        <input id="pr-parish" name="parish_name" placeholder="e.g. St Leo Catholic Church, Ikeja" className={field} maxLength={160} />
+      </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor="pr-email" className="text-sm font-semibold">Email (optional, for a reply)</label>
         <input id="pr-email" name="email" type="email" className={field} />
