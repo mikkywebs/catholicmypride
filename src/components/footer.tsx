@@ -4,7 +4,9 @@ import type { Settings } from '@/lib/types'
 import { CopyrightYear } from './year'
 import { BrandIcon, BRANDS, EXTRA_BRANDS, LinkIcon } from './icons'
 import { detectPlatform } from '@/lib/social'
+import { Suspense } from 'react'
 import { PrayerReminders } from './prayer-reminders'
+import { DonateBar, DonateBarShell } from './donate-bar'
 
 type Flags = { blog: boolean; songs: boolean; books: boolean; churches: boolean; saints: boolean }
 
@@ -41,15 +43,7 @@ export function Footer({ s, flags }: { s: Settings; flags: Flags }) {
           <PrayerReminders />
         </div>
       </div>
-      <div className="bg-navy px-6 py-9 text-navy-ink">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-5 text-center md:flex-row md:flex-wrap md:justify-between md:text-left">
-          <div className="flex flex-1 flex-col gap-1 md:basis-[420px]">
-            <span className="font-serif text-[30px] font-semibold leading-tight">Help us share the faith with more families.</span>
-            <span className="text-navy-muted">Your support funds our prayers, songs, books and outreach to families in need.</span>
-          </div>
-          <Link href="/donate" className="rounded-md bg-gold px-7 py-3 font-bold text-[#1f2430] no-underline hover:text-[#1f2430]">Donate</Link>
-        </div>
-      </div>
+      <Suspense fallback={<DonateBarShell />}><DonateBar /></Suspense>
 
       <div className="px-6 pb-7 pt-11">
         <div className="mx-auto flex max-w-[1200px] flex-wrap justify-center gap-9 md:justify-between">
