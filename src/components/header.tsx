@@ -80,15 +80,15 @@ export function HeaderShell({ nav, path }: { nav: NavData; path: string }) {
   return (
     <header className="relative z-30 border-b border-line bg-bg px-6 py-4">
       <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-3.5 text-ink no-underline">
+        <Link href="/" className="flex min-w-0 flex-1 items-center gap-3.5 text-ink no-underline lg:flex-initial">
           {nav.logoUrl ? (
-            <Image src={nav.logoUrl} alt={`${nav.siteName} logo`} width={64} height={64} className="size-14 rounded-full object-cover sm:size-16" priority />
+            <Image src={nav.logoUrl} alt={`${nav.siteName} logo`} width={64} height={64} className="size-14 shrink-0 rounded-full object-cover sm:size-16" priority />
           ) : (
-            <Image src="/logo.png" alt={`${nav.siteName} logo`} width={64} height={64} className="size-14 rounded-full object-cover sm:size-16" priority />
+            <Image src="/logo.png" alt={`${nav.siteName} logo`} width={64} height={64} className="size-14 shrink-0 rounded-full object-cover sm:size-16" priority />
           )}
-          <span className="flex flex-col">
-            <span className="font-serif text-[26px] font-bold leading-none sm:text-[30px]">{nav.siteName}</span>
-            <span className="text-xs uppercase tracking-[0.18em] text-eyebrow">{nav.tagline}</span>
+          <span className="flex min-w-0 flex-col">
+            <span className="truncate font-serif text-[20px] font-bold leading-none sm:text-[30px]">{nav.siteName}</span>
+            <span className="truncate text-xs uppercase tracking-[0.18em] text-eyebrow">{nav.tagline}</span>
           </span>
         </Link>
 
@@ -98,7 +98,7 @@ export function HeaderShell({ nav, path }: { nav: NavData; path: string }) {
           <Link href="/donate" className="ml-2 rounded-md bg-accent px-5 py-2.5 font-semibold text-accent-ink no-underline hover:bg-accent-hover hover:text-accent-ink">Donate</Link>
         </nav>
 
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
           <ThemeToggle />
           <button type="button" onClick={() => setMobile((m) => !m)} aria-expanded={mobile} aria-label="Menu" className="flex size-11 items-center justify-center rounded-full border border-line text-ink">
             {mobile ? <CloseIcon /> : <MenuIcon />}
