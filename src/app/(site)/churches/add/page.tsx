@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { JsonLd } from '@/components/article-bits'
 import { AddParishForm } from '@/components/add-parish-form'
+import { ParishLookup } from '@/components/parish-lookup'
 import { Breadcrumb } from '@/components/ui'
 import { getChurches, getDioceses, getSettings } from '@/lib/data'
 import { breadcrumbLd, dioceseTitle } from '@/lib/directory'
@@ -108,7 +109,7 @@ async function Content({ searchParams }: { searchParams: PageProps<'/churches/ad
 
       <section id="parish-form" className="flex scroll-mt-24 flex-col gap-4">
         <h2 className="m-0 font-serif text-[28px] font-semibold">Your parish details</h2>
-        {form}
+        <ParishLookup churches={churches}>{form}</ParishLookup>
       </section>
 
       <section className="flex flex-col gap-3">
