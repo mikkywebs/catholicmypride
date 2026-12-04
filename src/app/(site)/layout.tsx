@@ -5,6 +5,7 @@ import { MusicBar } from '@/components/music-bar'
 import { AdminEditButton } from '@/components/admin-edit'
 import { CONTENT_TYPES } from '@/lib/content-types'
 import { ScrollTools } from '@/components/engage'
+import { VisitTracker } from '@/components/visit-tracker'
 import { Ticker } from '@/components/ticker'
 import { SeasonRibbon } from '@/components/season'
 import { seasonTheme } from '@/lib/season-theme'
@@ -61,6 +62,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Footer s={s} flags={flags} />
       <MusicBar library={library} slots={slots} fallback={fallback} timed={timed} />
       <Suspense fallback={null}><AdminEditButton bases={Object.values(CONTENT_TYPES).flatMap((t) => (t.publicBase && t.publicField ? [t.publicBase] : []))} /></Suspense>
+      <Suspense fallback={null}><VisitTracker /></Suspense>
     </div>
   )
 }
