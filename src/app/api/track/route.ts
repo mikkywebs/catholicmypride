@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const visitorId = existing && /^[0-9a-f-]{36}$/i.test(existing) ? existing : crypto.randomUUID()
 
   const db = publicClient()
-  if (db) await db.from('page_views').insert({ visitor_id: visitorId, path, referrer })
+  if (db) await db.from('visit_events').insert({ visitor_id: visitorId, path, referrer })
 
   const res = NextResponse.json({ ok: true })
   if (visitorId !== existing) res.cookies.set(COOKIE, visitorId, { maxAge: YEAR, sameSite: 'lax', path: '/' })

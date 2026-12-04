@@ -11,7 +11,7 @@ const startOfDay = (d: Date) => { const x = new Date(d); x.setUTCHours(0, 0, 0, 
  *  it, these numbers should move to a database aggregate instead of being summed here in code. */
 export async function recentViews(db: SupabaseClient, days: number): Promise<ViewRow[]> {
   const since = new Date(Date.now() - days * DAY).toISOString()
-  const { data } = await db.from('page_views').select('visitor_id, path, created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(50000)
+  const { data } = await db.from('visit_events').select('visitor_id, path, created_at').gte('created_at', since).order('created_at', { ascending: false }).limit(50000)
   return (data as ViewRow[]) ?? []
 }
 
