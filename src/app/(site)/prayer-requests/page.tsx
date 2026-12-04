@@ -59,9 +59,9 @@ async function Content() {
             <Eyebrow>Prayer Requests</Eyebrow>
             <H1>Let us pray for you</H1>
             <p className="m-0 text-muted">Share your intention. Public requests appear on the Prayer Wall below after our team approves them. Private requests are seen only by the prayer team.</p>
+            <PrayerQuotes quotes={prayerQuotes} />
           </div>
           <PrayerForm theme={theme} />
-          <PrayerQuotes quotes={prayerQuotes} />
         </div>
       </section>
       <section id="wall" className="mx-auto flex w-full max-w-[900px] flex-col gap-7 px-6 pb-[72px]">

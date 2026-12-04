@@ -25,7 +25,7 @@ export function PrayerQuotes({ quotes }: { quotes: Item[] }) {
   return (
     <figure
       aria-label="A word on prayer, changing every few seconds"
-      className="m-0 hidden lg:flex lg:w-[280px] lg:flex-none lg:flex-col lg:items-center lg:justify-center lg:gap-3 lg:rounded-2xl lg:bg-navy lg:px-7 lg:py-9 lg:text-center"
+      className="m-0 mt-2 hidden lg:flex lg:flex-col lg:items-start lg:gap-3 lg:rounded-2xl lg:bg-navy lg:px-7 lg:py-8 lg:text-left"
     >
       <p className="m-0 text-xs font-bold uppercase tracking-[0.2em] text-gold">On Prayer</p>
       <blockquote aria-live="polite" className={`m-0 font-serif text-[19px] leading-snug text-navy-ink transition-opacity duration-400 ${shown ? 'opacity-100' : 'opacity-0'}`}>
