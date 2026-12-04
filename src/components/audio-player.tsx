@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { announcePlay, onOtherPlay } from './audio-bus'
 import { DownloadIcon, PauseIcon, PlayIcon } from './icons'
+import { audioSrc } from '@/lib/media'
 
 function fmt(s: number) {
   if (!isFinite(s) || s < 0) return '0:00'
@@ -17,6 +18,7 @@ export function AudioPlayer({ src, label, downloadName, initialSeconds, next }: 
   const [t, setT] = useState(0)
   const [d, setD] = useState(initialSeconds ?? 0)
   const [done, setDone] = useState(false)
+  const playSrc = audioSrc(src)
 
   useEffect(() => onOtherPlay(id, () => { ref.current?.pause(); setPlaying(false) }), [id])
 
@@ -37,7 +39,7 @@ export function AudioPlayer({ src, label, downloadName, initialSeconds, next }: 
 
   return (
     <section data-audio-player aria-label={label} className="flex flex-wrap items-center gap-4 rounded-2xl bg-navy px-5 py-4 text-navy-ink">
-      <audio ref={ref} src={src} preload="metadata" onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setD(e.currentTarget.duration)} onEnded={() => { setPlaying(false); if (next) setDone(true) }} />
+      <audio ref={ref} src={playSrc} preload="metadata" onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setD(e.currentTarget.duration)} onEnded={() => { setPlaying(false); if (next) setDone(true) }} />
       <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className="flex size-14 shrink-0 items-center justify-center rounded-full bg-gold text-[#1f2430]">
         {playing ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
       </button>
@@ -56,7 +58,7 @@ export function AudioPlayer({ src, label, downloadName, initialSeconds, next }: 
         <div className="flex justify-between text-[13px] text-navy-muted"><span>{fmt(t)}</span><span>{fmt(d)}</span></div>
       </div>
       {downloadName && (
-        <a href={`${src}${src.includes('?') ? '&' : '?'}download=${encodeURIComponent(downloadName)}`} download={downloadName} className="inline-flex items-center gap-2 rounded-md bg-navy-ink px-4 py-2.5 font-semibold text-navy no-underline hover:text-navy">
+        <a href={`${playSrc}${playSrc.includes('?') ? '&' : '?'}download=${encodeURIComponent(downloadName)}`} download={downloadName} className="inline-flex items-center gap-2 rounded-md bg-navy-ink px-4 py-2.5 font-semibold text-navy no-underline hover:text-navy">
           <DownloadIcon /> Download MP3
         </a>
       )}

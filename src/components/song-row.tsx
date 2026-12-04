@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { announcePlay, onOtherPlay } from './audio-bus'
 import { PauseIcon, PlayIcon } from './icons'
 import { ListViews } from './engage'
+import { audioSrc } from '@/lib/media'
 
 /** Compact song row with an inline play button (pauses the music bar). */
 export function SongRow({ slug, title, meta, src, cover }: { slug: string; title: string; meta: string; src: string | null; cover: string | null }) {
@@ -20,7 +21,7 @@ export function SongRow({ slug, title, meta, src, cover }: { slug: string; title
   }
   return (
     <div data-audio-player className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface px-4 py-3.5">
-      {src && <audio ref={ref} src={src} preload="none" onEnded={() => setPlaying(false)} />}
+      {src && <audio ref={ref} src={audioSrc(src)} preload="none" onEnded={() => setPlaying(false)} />}
       <button type="button" disabled={!src} onClick={toggle} aria-label={`${playing ? 'Pause' : 'Play'} ${title}`} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-navy text-navy-ink disabled:opacity-40">
         {playing ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
       </button>

@@ -11,6 +11,7 @@ import { seasonTheme } from '@/lib/season-theme'
 import { todayISO } from '@/lib/liturgical'
 import { connection } from 'next/server'
 import { getSectionFlags, getSettings, getSongs } from '@/lib/data'
+import { audioSrc } from '@/lib/media'
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [s, flags, songs] = await Promise.all([getSettings(), getSectionFlags(), getSongs(300)])
@@ -40,7 +41,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   }
   // Music bar: items the admin put on the bar (each with its own schedule), else the fallback.
   const playable = songs.filter((x) => x.audio_url)
-  const library = playable.map((x) => ({ id: x.id, slug: x.slug, title: x.title, src: x.audio_url!, cover: x.featured_image }))
+  const library = playable.map((x) => ({ id: x.id, slug: x.slug, title: x.title, src: audioSrc(x.audio_url), cover: x.featured_image }))
   const timedIds = new Set(playable.filter((x) => x.bar_times?.length).map((x) => x.id))
   const timed = playable.filter((x) => x.bar_times?.length).map((x) => ({ id: x.id, title: x.title, times: x.bar_times ?? [], season: x.bar_season ?? 'all', remind: x.bar_remind_minutes ?? 15 }))
   const fallback = s.music_fallback === 'none' ? [] : playable.filter((x) => !timedIds.has(x.id)).filter((x) => s.music_fallback === 'all' || (s.music_fallback === 'audio' ? x.kind === 'audio' : x.kind !== 'audio')).map((x) => x.id)
