@@ -5,7 +5,7 @@ import { publicClient } from './supabase/public'
 import { lectionaryReading } from './lectionary'
 import { dailyPrayerFor, dailyPrayerSlug, dateFromPrayerSlug } from './daily-prayer'
 import { calendarSaint, calendarSaintsFor, CELEBRATION_ORDER } from './saints-data'
-import type { Book, Category, Chaplet, Church, Diocese, Novena, Post, Prayer, PublicPrayerRequest, Reading, Saint, Region, Settings, Song } from './types'
+import type { Book, Category, Chaplet, Church, Diocese, Novena, Post, Prayer, PublicPrayerRequest, Reading, Review, Saint, Region, Settings, Song } from './types'
 import { allRows } from '@/lib/supabase/all-rows'
 
 // Every public read is cached and tagged. Admin saves call updateTag(<tag>)
@@ -353,7 +353,7 @@ export async function getChurches(): Promise<Church[]> {
   if (!db) return []
   // The extra parish details need database update 0040; until it is run, the basic list still loads.
   const cols = 'id, name, address, map_url, deanery, diocese_id, slug, mass_times, phone, email, website, lat, lng, updated_at'
-  for (const extra of [', featured_image, image_alt, kind, bio', ', featured_image, image_alt, kind', ', featured_image, image_alt', '']) {
+  for (const extra of [', featured_image, image_alt, kind, bio, likes', ', featured_image, image_alt, kind, bio', ', featured_image, image_alt, kind', ', featured_image, image_alt', '']) {
     const full = await allRows((a, b) => db.from('churches').select(`${cols}${extra}, diocese:dioceses(*)`).not('diocese_id', 'is', null).eq('status', 'published').order('name').order('id').range(a, b))
     if (!full.error) return (full.data as unknown as Church[]) ?? []
   }
@@ -380,6 +380,20 @@ export async function getDirectoryRegions(): Promise<Region[]> {
   if (!db) return []
   const { data } = await allRows((a, b) => db.from('directory_regions').select('id, continent, country, province, total_provinces, total_dioceses, total_parishes, total_priests, catholic_population, bio').order('id').range(a, b))
   return (data as Region[]) ?? []
+}
+
+/** Published visitor reviews for a parish, diocese, or province/country entry, newest first. */
+export async function getReviews(subjectType: Review['subject_type'], subjectId: string): Promise<Review[]> {
+  const db = publicClient()
+  if (!db) return []
+  const { data } = await db
+    .from('reviews')
+    .select('id, subject_type, subject_id, name, rating, body, created_at')
+    .eq('subject_type', subjectType)
+    .eq('subject_id', subjectId)
+    .eq('status', 'published')
+    .order('created_at', { ascending: false })
+  return (data as Review[]) ?? []
 }
 
 // ---------- Prayer wall ----------

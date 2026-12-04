@@ -7,7 +7,9 @@ import { ShareBar } from '@/components/engage'
 import { PlaceMap } from '@/components/place-map'
 import { Breadcrumb } from '@/components/ui'
 import { DirPicture, DirRows } from '@/components/directory-bits'
-import { getChurches, getDioceses } from '@/lib/data'
+import { LikeButton } from '@/components/like-button'
+import { ReviewsSection } from '@/components/reviews-section'
+import { getChurches, getDioceses, getReviews } from '@/lib/data'
 import { breadcrumbLd, continentPath, countryPath, diocesePath, dioceseTitle, dirSlug, massLines, parishPath, parseRegions } from '@/lib/directory'
 import { SITE_URL } from '@/lib/format'
 
@@ -43,6 +45,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
   const x = await load(country, diocese, parish)
   if (!x) notFound()
   const { d, c, nearby } = x
+  const reviews = await getReviews('church', c.id)
   const t = dioceseTitle(d)
   const mass = massLines(c.mass_times)
   const path = parishPath(c, d)
@@ -101,9 +104,14 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ShareBar title={`${c.name}: Mass times and address`} />
+        <div className="flex flex-wrap items-center gap-3">
+          <LikeButton churchId={c.id} initialLikes={c.likes ?? 0} />
+          <ShareBar title={`${c.name}: Mass times and address`} />
+        </div>
         <Link href={`/churches/add?update=${c.id}`} className="text-[15px] font-semibold">✏️ Is this your parish? Update the details</Link>
       </div>
+
+      <ReviewsSection subjectType="church" subjectId={c.id} reviews={reviews} noun="parish" />
 
       {nearby.length > 0 && (
         <section className="flex flex-col gap-2 border-t border-line pt-5">

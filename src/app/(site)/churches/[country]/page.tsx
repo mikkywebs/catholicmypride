@@ -5,8 +5,10 @@ import { JsonLd } from '@/components/article-bits'
 import { ParishList } from '@/components/parish-list'
 import { AddParishBox } from '@/components/add-parish-box'
 import { DirRows, Fold } from '@/components/directory-bits'
+import { ReviewsSection } from '@/components/reviews-section'
 import { Breadcrumb } from '@/components/ui'
-import { getChurches, getDioceses, getDirectoryRegions } from '@/lib/data'
+import { getChurches, getDioceses, getDirectoryRegions, getReviews } from '@/lib/data'
+import type { Review } from '@/lib/types'
 import { breadcrumbLd, continentPath, countryPath, diocesePath, dioceseTitle, dirSlug, isParish, parishItem, plural } from '@/lib/directory'
 import { SITE_URL } from '@/lib/format'
 import { CONTINENTS } from '@/lib/geo'
@@ -21,8 +23,8 @@ async function load(slug: string) {
   const ids = new Set(mine.map((d) => d.id))
   const parishes = churches.filter((c) => c.diocese_id && ids.has(c.diocese_id))
   const region = regions.find((r) => r.country === country && !r.province)
-  const provinceBio = (p: string) => regions.find((r) => r.country === country && r.province === p)?.bio ?? null
-  return { country, dioceses: mine, parishes, region, provinceBio }
+  const provinceRegion = (p: string) => regions.find((r) => r.country === country && r.province === p) ?? null
+  return { country, dioceses: mine, parishes, region, provinceRegion }
 }
 
 /** /churches/africa etc. share this route with country pages. */
@@ -74,6 +76,10 @@ async function Content({ params, searchParams }: { params: PageProps<'/churches/
   const items = x.parishes.map((c) => parishItem(c, byId.get(c.diocese_id!)!))
   const r = x.region
   const facts = r ? [r.total_dioceses && `${r.total_dioceses} dioceses`, r.total_parishes && `${Number(r.total_parishes).toLocaleString('en-GB')} parishes`, r.catholic_population && `${Number(r.catholic_population).toLocaleString('en-GB')} Catholics`].filter(Boolean) : []
+  // One review lookup per region row that actually exists (the country entry, and any province
+  // with its own entry) — a handful of extra, lightweight queries at most.
+  const regionIds = [r?.id, ...provinces.map(([p]) => (p ? x.provinceRegion(p)?.id : null))].filter((id): id is string => Boolean(id))
+  const reviewsByRegionId = new Map<string, Review[]>(await Promise.all(regionIds.map(async (id) => [id, await getReviews('region', id)] as const)))
   return (
     <div className="mx-auto flex max-w-[1000px] flex-col gap-7 px-6 pb-[72px] pt-8">
       <JsonLd data={breadcrumbLd(SITE_URL, [{ name: 'Parish Directory', path: '/churches' }, { name: continent, path: continentPath(continent) }, { name: x.country, path: countryPath(x.country) }])} />
@@ -90,11 +96,13 @@ async function Content({ params, searchParams }: { params: PageProps<'/churches/
         <h2 className="m-0 font-serif text-[28px] font-semibold">Provinces and dioceses</h2>
         {provinces.map(([p, ds]) => (
           <Fold key={p || 'other'} id={p ? dirSlug(p) : 'other'} open={(Boolean(p) && dirSlug(p) === openProvince) || provinces.length === 1} title={p ? `Province of ${p}` : provinces.length === 1 ? 'Dioceses (directly under the Holy See)' : 'Other jurisdictions'} meta={`${ds.length} ${ds.length === 1 ? (p ? 'diocese' : 'jurisdiction') : p ? 'dioceses' : 'jurisdictions'} · ${ds.reduce((n, d) => n + (count.get(d.id) ?? 0), 0).toLocaleString('en-GB')} parishes listed`}>
-            {p && x.provinceBio(p) && <p className="m-0 mb-2 text-[14px] text-muted">{x.provinceBio(p)}</p>}
+            {p && x.provinceRegion(p)?.bio && <p className="m-0 mb-2 text-[14px] text-muted">{x.provinceRegion(p)?.bio}</p>}
             <DirRows rows={ds.sort(sortD).map((d) => ({ id: d.id, name: dioceseTitle(d), href: diocesePath(d), sub: d.cathedral ?? null, note: count.get(d.id) ? `${plural(count.get(d.id)!, 'parish', 'parishes')} listed` : 'Add the first parish', img: d.featured_image, alt: d.image_alt }))} />
+            {p && x.provinceRegion(p) && <ReviewsSection subjectType="region" subjectId={x.provinceRegion(p)!.id} reviews={reviewsByRegionId.get(x.provinceRegion(p)!.id) ?? []} noun={`Province of ${p}`} />}
           </Fold>
         ))}
       </section>
+      {r && <ReviewsSection subjectType="region" subjectId={r.id} reviews={reviewsByRegionId.get(r.id) ?? []} noun={x.country} />}
       <AddParishBox href={`/churches/add?country=${encodeURIComponent(x.country)}`} place={x.country} first={!x.parishes.length} />
     </div>
   )

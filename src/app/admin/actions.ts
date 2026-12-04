@@ -191,6 +191,19 @@ export async function deleteRequest(id: string) {
   refresh(['prayer-wall', 'content'])
 }
 
+// ---------------- Reviews ----------------
+export async function moderateReview(id: string, status: 'published' | 'rejected' | 'pending') {
+  const { db } = await requireAdmin()
+  await db.from('reviews').update({ status }).eq('id', id)
+  refreshPage()
+}
+
+export async function deleteReview(id: string) {
+  const { db } = await requireAdmin()
+  await db.from('reviews').delete().eq('id', id)
+  refreshPage()
+}
+
 // ---------------- Messages ----------------
 export async function markMessage(id: string, read: boolean) {
   const { db } = await requireAdmin()

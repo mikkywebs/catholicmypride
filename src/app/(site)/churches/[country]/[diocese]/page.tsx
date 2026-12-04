@@ -6,8 +6,9 @@ import { JsonLd } from '@/components/article-bits'
 import { DirPicture, DirRows, Fold, type Row } from '@/components/directory-bits'
 import { AddParishBox } from '@/components/add-parish-box'
 import { ParishList } from '@/components/parish-list'
+import { ReviewsSection } from '@/components/reviews-section'
 import { Breadcrumb } from '@/components/ui'
-import { getChurches, getDioceses } from '@/lib/data'
+import { getChurches, getDioceses, getReviews } from '@/lib/data'
 import { CHURCH_KINDS, breadcrumbLd, churchCounts, continentPath, countryPath, diocesePath, dioceseTitle, dirSlug, isParish, parishItem, parishPath, plural, parseDeaneryBios, parseRegions } from '@/lib/directory'
 import { SITE_URL } from '@/lib/format'
 import type { Church } from '@/lib/types'
@@ -49,6 +50,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
   const x = await load(country, diocese)
   if (!x) notFound()
   const { d, parishes, siblings, provinceParishes, trueParishes } = x
+  const reviews = await getReviews('diocese', d.id)
   const t = dioceseTitle(d)
   const rows = (list: Church[]): Row[] => list.map((c) => ({ id: c.id, name: c.name, href: parishPath(c, d), sub: c.address ? c.address.replace(new RegExp(`,\\s*${d.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i'), '') : null, img: c.featured_image, alt: c.image_alt }))
 
@@ -126,6 +128,8 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
       ) : null}
 
       <AddParishBox href={`/churches/add?diocese=${d.id}`} place={`the ${t}`} first={!parishes.length} />
+
+      <ReviewsSection subjectType="diocese" subjectId={d.id} reviews={reviews} noun="archdiocese or diocese" />
 
       {siblings.length > 0 && (
         <nav aria-label="Other dioceses in the province" className="flex flex-col gap-2">

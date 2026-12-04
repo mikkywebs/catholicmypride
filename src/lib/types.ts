@@ -122,7 +122,12 @@ export type Church = {
   kind?: 'parish' | 'pastoral' | 'special' | 'chaplaincy' | null
   /** History / background text, needs database update 0053. Admin-editable; parishes also take it via public submissions. */
   bio?: string | null
+  /** Needs database update 0054. */
+  likes?: number
 }
+
+/** A visitor's review of a parish, diocese/archdiocese, or province/country. Needs database update 0054. */
+export type Review = { id: string; subject_type: 'church' | 'diocese' | 'region'; subject_id: string; name: string | null; rating: number | null; body: string; created_at: string }
 
 export type PublicPrayerRequest = { id: string; first_name: string; country: string | null; body: string; prayed_count: number; created_at: string; approved_at: string | null }
 
