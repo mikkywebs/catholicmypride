@@ -8,6 +8,19 @@ import { dioceseTitle, parishPath } from '@/lib/directory'
 type Row = Church & { diocese: Diocese }
 const input = 'min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-ink'
 
+/** Lowercases, drops punctuation, and treats "saint"/"st"/"st." as the same word, so a visitor
+ *  typing "Saint Mulumba Parish Owerri" still finds "St. Mulumba's Parish" in Owerri. */
+function words(s: string): string[] {
+  return s
+    .toLowerCase()
+    .replace(/\bsaint\b/g, 'st')
+    .replace(/[.'’,]/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+}
+
+const haystack = (r: Row) => words([r.name, r.address, r.deanery, r.diocese.name, r.diocese.country].filter(Boolean).join(' ')).join(' ')
+
 /**
  * Shown before the add-parish form. Lets a visitor check whether their parish is already
  * listed, so they aren't asked to fill in a long form for something we already have.
@@ -19,11 +32,15 @@ export function ParishLookup({ churches, children }: { churches: Church[]; child
   const [picked, setPicked] = useState<Row | null>(null)
   const [notListed, setNotListed] = useState(false)
 
-  const query = q.trim().toLowerCase()
+  const query = q.trim()
+  const queryWords = useMemo(() => words(query), [query])
   const matches = useMemo(() => {
-    if (query.length < 2) return []
-    return rows.filter((r) => `${r.name} ${r.diocese.name} ${r.diocese.country}`.toLowerCase().includes(query)).slice(0, 8)
-  }, [rows, query])
+    if (queryWords.length === 0 || query.trim().length < 2) return []
+    return rows.filter((r) => {
+      const h = haystack(r)
+      return queryWords.every((w) => h.includes(w))
+    }).slice(0, 8)
+  }, [rows, queryWords, query])
 
   if (notListed) return <>{children}</>
 
