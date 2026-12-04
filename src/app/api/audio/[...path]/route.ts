@@ -12,10 +12,12 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
  * cache the response for a year (these files don't change once uploaded), so every later play
  * worldwide is served from Vercel instead of Supabase.
  *
- * A plain request (no Range header) is the cacheable case, and the common one — most browsers
- * just GET the whole file. A Range request (used by some browsers/iOS to seek, or to fetch just
- * enough to start playback) is forwarded straight through to Supabase, uncached, so seeking
- * still works correctly; it simply doesn't get the bandwidth saving.
+ * Safari and iOS always play audio via Range requests (not a plain GET), so they need caching
+ * too, not just the plain-GET case. A cached 206 can't just be handed back to any Range request
+ * though — a different range would get the wrong bytes. `Vary: Range` fixes that: it tells
+ * Vercel's edge to keep a separate cached copy per distinct Range value, so the same seek point
+ * requested twice (by the same visitor buffering, or two visitors playing the same track) is
+ * still served from Vercel instead of Supabase.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   if (!SUPABASE_URL) return new Response('Not configured', { status: 500 })
@@ -33,9 +35,11 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
     const v = res.headers.get(h)
     if (v) headers.set(h, v)
   }
-  // Only the un-ranged, full-file response is safe to cache: a cached partial response
-  // would get served back for a different range request next time.
-  headers.set('cache-control', range ? 'private, no-store' : 'public, max-age=31536000, immutable')
+  // These files never change once uploaded, so both the full file and any given byte range of
+  // it can be cached for a long time. Vary: Range keeps each distinct range as its own cache
+  // entry, so a cached 206 for one range is never handed back for a different one.
+  headers.set('cache-control', 'public, max-age=31536000, immutable')
+  headers.set('vary', 'Range')
 
   return new Response(res.body, { status: res.status, headers })
 }
