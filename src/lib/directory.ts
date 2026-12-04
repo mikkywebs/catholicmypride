@@ -99,3 +99,17 @@ export function parseRegions(text: string | null | undefined) {
   }
   return { order, regionOf: (deanery: string | null | undefined) => (deanery ? of.get(key(deanery)) ?? null : null) }
 }
+
+/** A deanery's own history/background, typed the same way as parseRegions: one line per deanery,
+ *  “Ikeja Deanery: Founded in 1950 ...”. Looked up the same loose way, so “Ikeja Deanery” and “Ikeja” match. */
+export function parseDeaneryBios(text: string | null | undefined) {
+  const key = (s: string) => s.toLowerCase().replace(/\s+(deanery|zone)$/i, '').replace(/[^a-z0-9]/g, '')
+  const of = new Map<string, string>()
+  for (const line of (text ?? '').split(/\r?\n/)) {
+    const i = line.indexOf(':')
+    if (i < 1) continue
+    const bio = line.slice(i + 1).trim()
+    if (bio) of.set(key(line.slice(0, i)), bio)
+  }
+  return (deanery: string | null | undefined) => (deanery ? of.get(key(deanery)) ?? null : null)
+}

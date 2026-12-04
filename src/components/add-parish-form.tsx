@@ -81,6 +81,9 @@ export function AddParishForm({ dioceses, church, initialCountry, initialDiocese
         <label className={label}>Mass times <span className={help}>One line per day, for example “Sunday: 6:30am, 8:30am, 10:30am” or “Weekdays: 6:30am”.</span>
           <textarea name="mass_times" defaultValue={church?.mass_times ?? ''} rows={5} className={input} maxLength={1500} placeholder={'Sunday: 6:30am, 8:30am, 10:30am\nWeekdays: 6:30am\nSaturday: 7:00am'} />
         </label>
+        <label className={label}>About the parish <span className={help}>(optional) Its history, patron saint or founding story — whatever is worth telling.</span>
+          <textarea name="bio" defaultValue={church?.bio ?? ''} rows={4} className={input} maxLength={2000} />
+        </label>
         <div className="grid gap-4 sm:grid-cols-3">
           {locked.phone ? <Locked label="Parish phone" value={church!.phone!} /> : <label className={label}>Parish phone<input name="phone" className={input} maxLength={40} /></label>}
           {locked.email ? <Locked label="Parish email" value={church!.email!} /> : <label className={label}>Parish email<input name="email" type="email" className={`${input} ${err('email')}`} maxLength={120} /></label>}

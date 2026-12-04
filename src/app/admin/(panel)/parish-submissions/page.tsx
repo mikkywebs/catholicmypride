@@ -5,7 +5,7 @@ import { dioceseTitle } from '@/lib/directory'
 
 type Row = {
   id: string; kind: 'new' | 'update'; church_id: string | null; diocese_id: string; deanery: string | null; name: string; address: string | null; map_url: string | null
-  mass_times: string | null; phone: string | null; email: string | null; website: string | null; lat: number | null; lng: number | null
+  mass_times: string | null; bio: string | null; phone: string | null; email: string | null; website: string | null; lat: number | null; lng: number | null
   submitter_name: string; submitter_contact: string; role: string | null; note: string | null; status: string; created_at: string
   diocese: { name: string; kind: string; country: string } | null
 }
@@ -19,7 +19,7 @@ export default async function Page(props: PageProps<'/admin/parish-submissions'>
   const { data, error } = await q
   const rows = (data ?? []) as Row[]
   const ids = rows.filter((r) => r.church_id).map((r) => r.church_id!)
-  const { data: current } = ids.length ? await db.from('churches').select('id, name, address, mass_times, phone, email, website, deanery').in('id', ids) : { data: [] }
+  const { data: current } = ids.length ? await db.from('churches').select('id, name, address, mass_times, bio, phone, email, website, deanery').in('id', ids) : { data: [] }
   const now = new Map((current ?? []).map((c) => [c.id as string, c as Record<string, string | null>]))
   const tab = (v: string, label: string) => <Link href={v === 'new' ? '/admin/parish-submissions' : '/admin/parish-submissions?show=all'} className={`rounded-md px-3 py-1.5 font-semibold no-underline ${show === v ? 'bg-accent text-accent-ink' : 'border border-field text-ink'}`}>{label}</Link>
   return (
@@ -47,6 +47,7 @@ export default async function Page(props: PageProps<'/admin/parish-submissions'>
             <dl className="m-0 grid gap-x-5 gap-y-1.5 text-[15px] sm:grid-cols-[auto_1fr]">
               {line('Address', r.address, was?.address)}
               {line('Mass times', r.mass_times, was?.mass_times)}
+              {line('About the parish', r.bio, was?.bio)}
               {line('Phone', r.phone, was?.phone)}
               {line('Email', r.email, was?.email)}
               {line('Website', r.website, was?.website)}

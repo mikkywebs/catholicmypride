@@ -21,7 +21,8 @@ async function load(slug: string) {
   const ids = new Set(mine.map((d) => d.id))
   const parishes = churches.filter((c) => c.diocese_id && ids.has(c.diocese_id))
   const region = regions.find((r) => r.country === country && !r.province)
-  return { country, dioceses: mine, parishes, region }
+  const provinceBio = (p: string) => regions.find((r) => r.country === country && r.province === p)?.bio ?? null
+  return { country, dioceses: mine, parishes, region, provinceBio }
 }
 
 /** /churches/africa etc. share this route with country pages. */
@@ -82,12 +83,14 @@ async function Content({ params, searchParams }: { params: PageProps<'/churches/
         <h1 className="m-0 font-serif text-[36px] font-semibold leading-tight sm:text-[46px]">Catholic Churches in {x.country}</h1>
         <p className="mx-auto m-0 max-w-2xl text-muted">{[...facts, x.parishes.some(isParish) ? `${plural(x.parishes.filter(isParish).length, 'parish', 'parishes')} listed here so far` : null].filter(Boolean).join(' · ')}</p>
         {DIRECTORY_FACTS[x.country]?.note && <p className="mx-auto m-0 max-w-2xl text-[15px] text-muted">{DIRECTORY_FACTS[x.country].note}</p>}
+        {r?.bio && <p className="mx-auto m-0 max-w-2xl whitespace-pre-wrap text-[15px] text-muted">{r.bio}</p>}
       </div>
       {items.length > 0 && <ParishList items={items} placeholder={`Search parishes in ${x.country} by name, town or area`} />}
       <section className="flex flex-col gap-3">
         <h2 className="m-0 font-serif text-[28px] font-semibold">Provinces and dioceses</h2>
         {provinces.map(([p, ds]) => (
           <Fold key={p || 'other'} id={p ? dirSlug(p) : 'other'} open={(Boolean(p) && dirSlug(p) === openProvince) || provinces.length === 1} title={p ? `Province of ${p}` : provinces.length === 1 ? 'Dioceses (directly under the Holy See)' : 'Other jurisdictions'} meta={`${ds.length} ${ds.length === 1 ? (p ? 'diocese' : 'jurisdiction') : p ? 'dioceses' : 'jurisdictions'} · ${ds.reduce((n, d) => n + (count.get(d.id) ?? 0), 0).toLocaleString('en-GB')} parishes listed`}>
+            {p && x.provinceBio(p) && <p className="m-0 mb-2 text-[14px] text-muted">{x.provinceBio(p)}</p>}
             <DirRows rows={ds.sort(sortD).map((d) => ({ id: d.id, name: dioceseTitle(d), href: diocesePath(d), sub: d.cathedral ?? null, note: count.get(d.id) ? `${plural(count.get(d.id)!, 'parish', 'parishes')} listed` : 'Add the first parish', img: d.featured_image, alt: d.image_alt }))} />
           </Fold>
         ))}

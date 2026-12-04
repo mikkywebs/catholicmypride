@@ -43,6 +43,7 @@ export async function submitParish(_: ParishState, form: FormData): Promise<Pari
     kind, church_id, diocese_id, name,
     deanery: get('deanery', 80) || null, address: get('address', 300) || null, map_url,
     mass_times: String(form.get('mass_times') ?? '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1500) || null,
+    bio: String(form.get('bio') ?? '').replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 2000) || null,
     phone, email: mail, website: site,
     lat: Number.isFinite(lat) ? lat : null, lng: Number.isFinite(lng) ? lng : null,
     submitter_name, submitter_contact, role: get('role', 60) || null, note: get('note', 600) || null,

@@ -112,14 +112,16 @@ export type Book = Seo & {
   category?: Category | null
 }
 
-export type Diocese = { id: string; name: string; kind: string; continent: string; country: string; province: string | null; address?: string | null; map_url?: string | null; total_parishes?: number | null; total_priests?: number | null; catholic_population?: number | null; deaneries?: string[]; deanery_regions?: string | null; featured_image?: string | null; image_alt?: string | null; cathedral?: string | null }
-export type Region = { id: string; continent: string; country: string; province: string | null; total_provinces: number | null; total_dioceses: number | null; total_parishes: number | null; total_priests: number | null; catholic_population: number | null }
+export type Diocese = { id: string; name: string; kind: string; continent: string; country: string; province: string | null; address?: string | null; map_url?: string | null; total_parishes?: number | null; total_priests?: number | null; catholic_population?: number | null; deaneries?: string[]; deanery_regions?: string | null; featured_image?: string | null; image_alt?: string | null; cathedral?: string | null; bio?: string | null; deanery_bios?: string | null }
+export type Region = { id: string; continent: string; country: string; province: string | null; total_provinces: number | null; total_dioceses: number | null; total_parishes: number | null; total_priests: number | null; catholic_population: number | null; bio?: string | null }
 
 export type Church = {
   id: string; name: string; address: string | null; map_url: string | null; deanery: string | null; diocese_id: string | null; diocese?: Diocese | null
   slug?: string | null; mass_times?: string | null; phone?: string | null; email?: string | null; website?: string | null; lat?: number | null; lng?: number | null; updated_at?: string | null; featured_image?: string | null; image_alt?: string | null
   /** parish (default), pastoral (pastoral area), special (special jurisdiction) or chaplaincy; needs database updates 0044 and 0045. */
   kind?: 'parish' | 'pastoral' | 'special' | 'chaplaincy' | null
+  /** History / background text, needs database update 0053. Admin-editable; parishes also take it via public submissions. */
+  bio?: string | null
 }
 
 export type PublicPrayerRequest = { id: string; first_name: string; country: string | null; body: string; prayed_count: number; created_at: string; approved_at: string | null }

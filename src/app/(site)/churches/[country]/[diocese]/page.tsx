@@ -8,7 +8,7 @@ import { AddParishBox } from '@/components/add-parish-box'
 import { ParishList } from '@/components/parish-list'
 import { Breadcrumb } from '@/components/ui'
 import { getChurches, getDioceses } from '@/lib/data'
-import { CHURCH_KINDS, breadcrumbLd, churchCounts, continentPath, countryPath, diocesePath, dioceseTitle, dirSlug, isParish, parishItem, parishPath, plural, parseRegions } from '@/lib/directory'
+import { CHURCH_KINDS, breadcrumbLd, churchCounts, continentPath, countryPath, diocesePath, dioceseTitle, dirSlug, isParish, parishItem, parishPath, plural, parseDeaneryBios, parseRegions } from '@/lib/directory'
 import { SITE_URL } from '@/lib/format'
 import type { Church } from '@/lib/types'
 
@@ -54,6 +54,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
 
   // Region › Deanery › Parish (regions only where the diocese has them).
   const reg = parseRegions(d.deanery_regions)
+  const deaneryBio = parseDeaneryBios(d.deanery_bios)
   const deaneries = [...new Set([...(d.deaneries ?? []), ...parishes.map((c) => c.deanery).filter(Boolean) as string[]])].sort()
   const inDeanery = (n: string) => parishes.filter((c) => c.deanery === n)
   const loose = parishes.filter((c) => !c.deanery)
@@ -64,6 +65,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
     return (
       <section key={n} className="flex flex-col gap-1 px-2">
         <h3 className="m-0 text-[15px] font-semibold uppercase tracking-[0.08em] text-eyebrow">{n} <span className="font-normal normal-case tracking-normal text-muted">· {ps.length ? churchCounts(ps) : 'none listed yet'}</span></h3>
+        {deaneryBio(n) && <p className="m-0 text-[14px] text-muted">{deaneryBio(n)}</p>}
         <Grouped list={ps} />
       </section>
     )
@@ -105,6 +107,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
             </p>
           )}
           {d.address && <p className="m-0 text-[15px] text-muted">📍 {d.address} · <a href={d.map_url || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.address}, ${d.country}`)}`} target="_blank" rel="noopener noreferrer">Directions</a></p>}
+          {d.bio && <p className="m-0 whitespace-pre-wrap text-[16px] text-muted">{d.bio}</p>}
         </div>
       </header>
 

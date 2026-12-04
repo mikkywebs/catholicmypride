@@ -72,6 +72,13 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
         </div>
       </header>
 
+      {c.bio && (
+        <section className="flex flex-col gap-2 rounded-2xl border border-line bg-surface p-5">
+          <h2 className="m-0 text-[20px] font-semibold">About {c.name}</h2>
+          <p className="m-0 whitespace-pre-wrap text-[16px] text-muted">{c.bio}</p>
+        </section>
+      )}
+
       <div className="grid gap-4 md:grid-cols-2">
         <section className="flex flex-col gap-3 rounded-2xl border border-line bg-surface p-5">
           <h2 className="m-0 text-[22px] font-semibold">Mass times</h2>

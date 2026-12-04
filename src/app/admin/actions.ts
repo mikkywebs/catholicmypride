@@ -525,7 +525,7 @@ export async function approveParish(id: string) {
   const { data: s } = await db.from('church_submissions').select('*').eq('id', id).maybeSingle()
   if (!s) redirect('/admin/parish-submissions')
   const fields: Record<string, unknown> = {}
-  for (const k of ['deanery', 'address', 'map_url', 'mass_times', 'phone', 'email', 'website', 'lat', 'lng']) if (s[k] !== null && s[k] !== '') fields[k] = s[k]
+  for (const k of ['deanery', 'address', 'map_url', 'mass_times', 'bio', 'phone', 'email', 'website', 'lat', 'lng']) if (s[k] !== null && s[k] !== '') fields[k] = s[k]
   let churchId = s.church_id as string | null
   if (s.kind === 'update' && churchId) {
     // Listed contact details are only changed by the admin directly, after the parish writes in.
