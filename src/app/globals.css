@@ -116,6 +116,19 @@
   to { opacity: 1; transform: none; }
 }
 
+/* Slow, gentle colour sweep for the parish-directory nudge. */
+.nudge-fade {
+  background: linear-gradient(90deg, var(--sky), color-mix(in srgb, var(--gold) 28%, var(--sky)), var(--sky));
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nudge-fade { animation: cmp-nudge-fade 6s ease-in-out infinite; }
+}
+@keyframes cmp-nudge-fade {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
 /* Admin-written rich text */
 .prose-cmp { color: var(--body); font-size: 19px; line-height: 1.85; }
 .prose-cmp > * + * { margin-top: 1.1em; }
