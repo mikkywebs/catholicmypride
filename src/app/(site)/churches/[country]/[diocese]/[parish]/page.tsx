@@ -111,7 +111,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
         <Link href={`/churches/add?update=${c.id}`} className="text-[15px] font-semibold">✏️ Is this your parish? Update the details</Link>
       </div>
 
-      <ReviewsSection subjectType="church" subjectId={c.id} reviews={reviews} noun="parish" />
+      <ReviewsSection subjectType="church" subjectId={c.id} reviews={reviews} noun="parish" shareTitle={c.name} />
 
       {nearby.length > 0 && (
         <section className="flex flex-col gap-2 border-t border-line pt-5">

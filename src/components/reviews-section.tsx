@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react'
 import { submitReview, type ReviewState } from '@/app/(site)/churches/actions'
+import { ShareBar } from './engage'
 import type { Review } from '@/lib/types'
 
 const stars = (n: number | null) => (n ? '⭐'.repeat(n) + '☆'.repeat(5 - n) : null)
@@ -9,7 +10,7 @@ const stars = (n: number | null) => (n ? '⭐'.repeat(n) + '☆'.repeat(5 - n) :
 /** Published reviews plus a moderated "leave a review" form, reused for a parish, a diocese, and
  *  a province/country entry alike — only the subject changes. Nothing submitted here appears
  *  until an admin checks it; see submitReview. */
-export function ReviewsSection({ subjectType, subjectId, reviews, noun }: { subjectType: Review['subject_type']; subjectId: string; reviews: Review[]; noun: string }) {
+export function ReviewsSection({ subjectType, subjectId, reviews, noun, shareTitle }: { subjectType: Review['subject_type']; subjectId: string; reviews: Review[]; noun: string; shareTitle?: string }) {
   const action = submitReview.bind(null, subjectType, subjectId)
   const [state, formAction, pending] = useActionState<ReviewState, FormData>(action, null)
   const rated = reviews.filter((r) => r.rating)
@@ -34,7 +35,12 @@ export function ReviewsSection({ subjectType, subjectId, reviews, noun }: { subj
       <details className="flex flex-col gap-3">
         <summary className="cursor-pointer text-[15px] font-semibold text-accent">Leave a review</summary>
         {state?.ok ? (
-          <p className="m-0 text-[15px] text-muted">{state.message}</p>
+          <div className="flex flex-col gap-3 rounded-2xl border-2 border-dashed border-gold bg-accent-soft px-5 py-5 text-center">
+            <p className="m-0 text-[28px] leading-none" aria-hidden>🎉🙏✨</p>
+            <p className="m-0 text-[17px] font-semibold text-ink">Thank you! {state.message}</p>
+            <p className="m-0 text-[14px] text-muted">Know someone else who loves this {noun}? Share it so they can leave a review too.</p>
+            <div className="flex justify-center"><ShareBar title={`Reviews for ${shareTitle || noun}`} /></div>
+          </div>
         ) : (
           <form action={formAction} className="flex flex-col gap-3 pt-2">
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />

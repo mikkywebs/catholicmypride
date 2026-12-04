@@ -129,7 +129,7 @@ async function Content({ params }: { params: PageProps<'/churches/[country]/[dio
 
       <AddParishBox href={`/churches/add?diocese=${d.id}`} place={`the ${t}`} first={!parishes.length} />
 
-      <ReviewsSection subjectType="diocese" subjectId={d.id} reviews={reviews} noun="archdiocese or diocese" />
+      <ReviewsSection subjectType="diocese" subjectId={d.id} reviews={reviews} noun="archdiocese or diocese" shareTitle={dioceseTitle(d)} />
 
       {siblings.length > 0 && (
         <nav aria-label="Other dioceses in the province" className="flex flex-col gap-2">
