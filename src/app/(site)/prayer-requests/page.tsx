@@ -2,12 +2,27 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { PrayButton } from '@/components/pray-button'
 import { PrayerForm } from '@/components/prayer-form'
+import { PrayerQuotes } from '@/components/prayer-quotes'
 import { Eyebrow, H1 } from '@/components/ui'
 import { connection } from 'next/server'
 import { getPrayerWall, getSettings } from '@/lib/data'
 import { seasonTheme } from '@/lib/season-theme'
 import { todayISO } from '@/lib/liturgical'
+import { getQuotes, type QuoteKind } from '@/lib/quotes'
 import type { PublicPrayerRequest } from '@/lib/types'
+
+// Words of Jesus, Mary, the Bible and the saints encourage prayer directly; a pope's, bishop's or
+// scholar's words tend to be commentary rather than an invitation to pray, so they're left out here.
+const PRAYER_KINDS: QuoteKind[] = ['jesus', 'mary', 'bible', 'saint']
+
+function shuffled<T>(arr: T[]): T[] {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
 
 export const metadata: Metadata = {
   title: 'Prayer Requests and Prayer Wall',
@@ -27,8 +42,9 @@ export default function Page() {
 
 async function Content() {
   await connection()
-  const [wall, settings] = await Promise.all([getPrayerWall(60), getSettings()])
+  const [wall, settings, quotes] = await Promise.all([getPrayerWall(60), getSettings(), getQuotes()])
   const theme = seasonTheme(todayISO(), settings.seasonal_theme ?? 'auto')
+  const prayerQuotes = shuffled(quotes.filter((q) => PRAYER_KINDS.includes(q.kind))).slice(0, 8)
   const groups: { key: string; items: PublicPrayerRequest[] }[] = []
   for (const r of wall) {
     const k = dayKey(r.created_at)
@@ -45,6 +61,7 @@ async function Content() {
             <p className="m-0 text-muted">Share your intention. Public requests appear on the Prayer Wall below after our team approves them. Private requests are seen only by the prayer team.</p>
           </div>
           <PrayerForm theme={theme} />
+          <PrayerQuotes quotes={prayerQuotes} />
         </div>
       </section>
       <section id="wall" className="mx-auto flex w-full max-w-[900px] flex-col gap-7 px-6 pb-[72px]">
