@@ -10,6 +10,18 @@ export const countryPath = (country: string) => `/churches/${dirSlug(country)}`
 export const diocesePath = (d: Pick<Diocese, 'country' | 'name'>) => `${countryPath(d.country)}/${dirSlug(d.name)}`
 export const parishPath = (c: Pick<Church, 'id' | 'slug'>, d: Pick<Diocese, 'country' | 'name'>) => `${diocesePath(d)}/${c.slug || c.id}`
 
+/** Lowercases, drops punctuation, and treats "saint"/"st"/"st." as the same word, so a visitor
+ *  typing "Saint Mulumba Parish Owerri" still matches "St. Mulumba's Parish" in Owerri. Shared by
+ *  every parish search box so they all match the same way. */
+export function searchWords(s: string): string[] {
+  return s
+    .toLowerCase()
+    .replace(/\bsaint\b/g, 'st')
+    .replace(/[.'’,]/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+}
+
 /** “Archdiocese of Lagos”, “Diocese of Kumbo”; a military ordinariate or eparchy keeps its full name. */
 export function dioceseTitle(d: Pick<Diocese, 'kind' | 'name'>) {
   if (/ordinariate|eparchy/i.test(d.kind) || /^military ordinariate/i.test(d.name)) return d.name

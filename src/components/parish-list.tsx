@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { km } from '@/lib/directory'
+import { km, searchWords } from '@/lib/directory'
 import { DirPicture } from './directory-bits'
 
 export type ParishItem = { id: string; name: string; href: string; address: string | null; place: string; deanery: string | null; lat: number | null; lng: number | null; mass: string | null; img?: string | null }
@@ -29,8 +29,9 @@ export function ParishList({ items, showAll = false, groupByDeanery = false, reg
     )
   }
 
-  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  let list = words.length ? items.filter((i) => words.every((w) => `${i.name} ${i.address ?? ''} ${i.place} ${i.deanery ?? ''}`.toLowerCase().includes(w))) : showAll || me ? items : []
+  const words = searchWords(q)
+  const haystack = (i: ParishItem) => searchWords(`${i.name} ${i.address ?? ''} ${i.place} ${i.deanery ?? ''}`).join(' ')
+  let list = words.length ? items.filter((i) => { const h = haystack(i); return words.every((w) => h.includes(w)) }) : showAll || me ? items : []
   let dist = new Map<string, number>()
   if (me) {
     dist = new Map(located.map((i) => [i.id, km(me, { lat: i.lat!, lng: i.lng! })]))

@@ -3,21 +3,10 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import type { Church, Diocese } from '@/lib/types'
-import { dioceseTitle, parishPath } from '@/lib/directory'
+import { dioceseTitle, parishPath, searchWords as words } from '@/lib/directory'
 
 type Row = Church & { diocese: Diocese }
 const input = 'min-h-11 w-full rounded-lg border border-field bg-surface px-3 py-2.5 text-ink'
-
-/** Lowercases, drops punctuation, and treats "saint"/"st"/"st." as the same word, so a visitor
- *  typing "Saint Mulumba Parish Owerri" still finds "St. Mulumba's Parish" in Owerri. */
-function words(s: string): string[] {
-  return s
-    .toLowerCase()
-    .replace(/\bsaint\b/g, 'st')
-    .replace(/[.'’,]/g, '')
-    .split(/\s+/)
-    .filter(Boolean)
-}
 
 const haystack = (r: Row) => words([r.name, r.address, r.deanery, r.diocese.name, r.diocese.country].filter(Boolean).join(' ')).join(' ')
 
