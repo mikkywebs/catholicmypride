@@ -64,7 +64,7 @@ export function AdminNav({ nav, children }: { nav: [string, string][]; children?
     const s = client()
     const [p, m, q, a, rv, ps] = await Promise.all([
       s.from('prayer_requests').select('id, name, country, body, created_at', { count: 'exact' }).eq('status', 'pending').order('created_at', { ascending: false }).limit(5),
-      s.from('contact_messages').select('id, name, subject, message, created_at', { count: 'exact' }).eq('is_read', false).order('created_at', { ascending: false }).limit(5),
+      s.from('contact_messages').select('id, name, subject, message, created_at', { count: 'exact' }).eq('is_read', false).eq('is_spam', false).order('created_at', { ascending: false }).limit(5),
       s.from('faq_submissions').select('id, name, country, question, created_at', { count: 'exact' }).eq('status', 'new').order('created_at', { ascending: false }).limit(5),
       s.from('article_submissions').select('id, name, country, title, created_at', { count: 'exact' }).eq('status', 'new').order('created_at', { ascending: false }).limit(5),
       s.from('reviews').select('id, name, body, created_at', { count: 'exact' }).eq('status', 'pending').order('created_at', { ascending: false }).limit(5),

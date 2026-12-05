@@ -211,6 +211,14 @@ export async function markMessage(id: string, read: boolean) {
   refreshPage()
 }
 
+/** Moves a message in or out of the Spam tab. Marking it spam also marks it read, so it stops
+ *  counting toward the unread badge; rescuing it from Spam marks it unread again. */
+export async function markMessageSpam(id: string, spam: boolean) {
+  const { db } = await requireAdmin()
+  await db.from('contact_messages').update({ is_spam: spam, is_read: spam }).eq('id', id)
+  refreshPage()
+}
+
 export async function deleteMessage(id: string) {
   const { db } = await requireAdmin()
   await db.from('contact_messages').delete().eq('id', id)
@@ -220,7 +228,9 @@ export async function deleteMessage(id: string) {
 /** Deletes every message already marked as read. */
 export async function deleteReadMessages() {
   const { db } = await requireAdmin()
-  await db.from('contact_messages').delete().eq('is_read', true)
+  // Scoped to the Inbox (non-spam) only, so this never sweeps up the Spam tab too — those are
+  // also marked read, but deleted separately from their own tab.
+  await db.from('contact_messages').delete().eq('is_read', true).eq('is_spam', false)
   refreshPage()
 }
 

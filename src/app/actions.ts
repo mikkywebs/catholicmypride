@@ -3,6 +3,7 @@
 import { publicClient } from '@/lib/supabase/public'
 import { LINK_PATTERN } from '@/lib/format'
 import { COUNTRIES } from '@/lib/countries'
+import { looksLikeSpam } from '@/lib/spam'
 
 export type RequestState = { ok: boolean; message: string; id?: string; name?: string; isPrivate?: boolean } | null
 
@@ -58,7 +59,10 @@ export async function sendContactMessage(_: ContactState, form: FormData): Promi
   if (message.length < 3 || message.length > 4000) return { ok: false, message: 'Please write a message (up to 4,000 characters).' }
   const db = publicClient()
   if (!db) return { ok: false, message: 'Messages are not open yet. Please email us instead.' }
-  const { error } = await db.from('contact_messages').insert({ name, email, subject: subject || null, message })
+  // Cold-outreach marketing pitches (SEO, "boost your rankings", etc.) are set aside rather than
+  // dropped, and the sender sees the same reply either way, so nothing tips them off.
+  const spam = looksLikeSpam(`${subject} ${message}`)
+  const { error } = await db.from('contact_messages').insert({ name, email, subject: subject || null, message, is_spam: spam, is_read: spam })
   if (error) return { ok: false, message: 'Something went wrong. Please try again or email us.' }
   return { ok: true, message: 'Thank you. We usually reply within 2 working days.' }
 }
