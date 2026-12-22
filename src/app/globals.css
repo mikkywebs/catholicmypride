@@ -193,5 +193,31 @@
 .cmp-flame { transform-box: fill-box; transform-origin: center bottom; animation: cmp-flicker 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .cmp-flame { animation: none; } }
 
+/* Falling stars for the Advent run-up and the Christmas season (christmas-stars.tsx). */
+.cmp-stars { contain: strict; }
+.cmp-star {
+  position: absolute;
+  top: -8%;
+  line-height: 1;
+  color: #e0b94a;
+  text-shadow: 0 0 6px rgba(224, 185, 74, 0.6);
+  animation-name: cmp-star-fall, cmp-star-twinkle;
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  will-change: transform, opacity;
+}
+.dark .cmp-star { color: #f3d783; text-shadow: 0 0 8px rgba(243, 215, 131, 0.55); }
+@keyframes cmp-star-fall {
+  from { transform: translateY(0) translateX(0); }
+  to { transform: translateY(118vh) translateX(var(--drift, 0px)); }
+}
+@keyframes cmp-star-twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cmp-stars { display: none; }
+}
+
 /* Jump links land below the sticky top bar and header */
 .prose-cmp :is(h2, h3)[id] { scroll-margin-top: 120px; }

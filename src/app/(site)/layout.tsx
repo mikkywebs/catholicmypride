@@ -8,6 +8,7 @@ import { ScrollTools } from '@/components/engage'
 import { VisitTracker } from '@/components/visit-tracker'
 import { Ticker } from '@/components/ticker'
 import { SeasonRibbon } from '@/components/season'
+import { ChristmasStars } from '@/components/christmas-stars'
 import { seasonTheme } from '@/lib/season-theme'
 import { todayISO } from '@/lib/liturgical'
 import { connection } from 'next/server'
@@ -72,5 +73,12 @@ async function Season() {
   await connection()
   const s = await getSettings()
   const theme = seasonTheme(todayISO(), s.seasonal_theme ?? 'auto')
-  return theme ? <SeasonRibbon theme={theme} /> : null
+  // A few falling stars for the Advent run-up and the Christmas season — doesn't change the ribbon above.
+  const festive = theme?.key === 'advent' || theme?.key === 'christmas'
+  return (
+    <>
+      {festive && <ChristmasStars />}
+      {theme ? <SeasonRibbon theme={theme} /> : null}
+    </>
+  )
 }
