@@ -44,6 +44,11 @@ export function MusicBar({ library, slots, fallback, timed = [] }: { library: Tr
   // When the list has only one item, Previous/Next move through all the audio instead.
   const [extra, setExtra] = useState<string | null>(null)
   const [playing, setPlaying] = useState(false)
+  // The visitor can close the player bar; it stays closed for the rest of this browsing session,
+  // but reopens by itself if a timed prayer needs to show (so they can see/pause it).
+  const storedClosed = useClientValue(() => sessionStorage.getItem('cmp-bar-closed') === '1', false)
+  const [closedOverride, setClosedOverride] = useState<boolean | null>(null)
+  const closed = closedOverride ?? storedClosed
   // Remember volume and mute between visits.
   const storedVolume = useClientValue(() => Number(localStorage.getItem('cmp-volume') ?? 0.6), 0.6)
   const storedMuted = useClientValue(() => localStorage.getItem('cmp-muted') === '1', false)
@@ -78,8 +83,22 @@ export function MusicBar({ library, slots, fallback, timed = [] }: { library: Tr
     }
   }
   const pause = () => { audio.current?.pause(); setPlaying(false) }
+  const closeBar = () => {
+    pause()
+    userPaused.current = true
+    try { sessionStorage.setItem('cmp-paused', '1'); sessionStorage.setItem('cmp-bar-closed', '1') } catch {}
+    setClosedOverride(true)
+  }
 
   useEffect(() => onOtherPlay(ID, pause), [])
+
+  // A timed prayer (Angelus, etc.) reopens the bar, even if the visitor had closed it, so they can see or pause it.
+  useEffect(() => {
+    if (!prayer) return
+    try { sessionStorage.removeItem('cmp-bar-closed') } catch {}
+    const t = setTimeout(() => setClosedOverride(false), 0)
+    return () => clearTimeout(t)
+  }, [prayer?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phones only let a page start sound by itself after the visitor has tapped it, and an iPhone only lets
   // a player that a tap has started once play later on its own. So the first tap anywhere on the site
@@ -289,6 +308,7 @@ export function MusicBar({ library, slots, fallback, timed = [] }: { library: Tr
     {audioEl}
     {lateBanner}
     {blockedBanner}
+    {!closed && (
     <div data-music-bar role="region" aria-label="Music player" className="sticky bottom-0 z-40 border-t-2 border-gold bg-navy px-5 py-2.5 text-navy-ink shadow-[0_-4px_16px_rgba(0,0,0,0.15)]">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-x-5 gap-y-2">
         <div className="flex min-w-0 flex-1 basis-60 items-center gap-3">
@@ -321,9 +341,11 @@ export function MusicBar({ library, slots, fallback, timed = [] }: { library: Tr
           </button>
           <label className="sr-only" htmlFor="cmp-volume">Volume</label>
           <input id="cmp-volume" type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(e) => { setVolume(Number(e.target.value)); setMuted(false) }} className="min-w-24 flex-1 accent-gold" />
+          <button type="button" aria-label="Close player" onClick={closeBar} className="flex size-9 shrink-0 items-center justify-center rounded-full text-navy-muted">✕</button>
         </div>
       </div>
     </div>
+    )}
     </>
   )
 }
