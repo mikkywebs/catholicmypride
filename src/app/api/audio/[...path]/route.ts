@@ -40,7 +40,10 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
     if (v) headers.set(h, v)
   }
   // One cache entry per file, shared by everyone — no Vary header, so it's never fragmented.
-  headers.set('cache-control', 'public, max-age=31536000, immutable')
+  // `s-maxage` is what actually tells Vercel's own edge/CDN to cache this Function's response;
+  // `max-age` alone (the earlier version of this route) only governs the visitor's own browser,
+  // so every play and every download was still hitting Supabase directly — nothing was cached.
+  headers.set('cache-control', 'public, max-age=31536000, s-maxage=31536000, immutable')
   headers.set('accept-ranges', 'none')
 
   return new Response(res.body, { status: 200, headers })
