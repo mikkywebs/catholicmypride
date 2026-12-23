@@ -23,7 +23,14 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
     email: String(form.get('email') ?? '').trim(),
     password: String(form.get('password') ?? ''),
   })
-  if (error) return { ok: false, message: 'Email or password is not correct.' }
+  if (error) {
+    // Supabase marks a genuinely wrong email/password with this status+code. Anything else
+    // (Supabase temporarily blocked, a network hiccup, etc.) is not a credentials problem, so
+    // say that plainly instead of always blaming the password — that's what sent the admin
+    // down the wrong track during the Dec 2026 Supabase quota block.
+    const wrongCredentials = error.status === 400 && (error.code === 'invalid_credentials' || /invalid login credentials/i.test(error.message))
+    return { ok: false, message: wrongCredentials ? 'Email or password is not correct.' : "Can't reach the server right now — this isn't your password. Try again shortly." }
+  }
   redirect('/admin')
 }
 
