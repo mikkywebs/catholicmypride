@@ -207,6 +207,17 @@
   will-change: transform, opacity;
 }
 .dark .cmp-star { color: #f3d783; text-shadow: 0 0 8px rgba(243, 215, 131, 0.55); }
+.cmp-star-greeting {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #c79a2e;
+  background: linear-gradient(180deg, rgba(224, 185, 74, 0.08), transparent);
+}
+.dark .cmp-star-greeting { color: #f3d783; background: linear-gradient(180deg, rgba(243, 215, 131, 0.08), transparent); }
 @keyframes cmp-star-fall {
   from { transform: translateY(0) translateX(0); }
   to { transform: translateY(118vh) translateX(var(--drift, 0px)); }

@@ -79,6 +79,7 @@ async function Season() {
     <>
       {festive && <ChristmasStars />}
       {theme ? <SeasonRibbon theme={theme} /> : null}
+      {festive && theme && <p className="cmp-star-greeting">✦ {theme.title} ✦</p>}
     </>
   )
 }
