@@ -11,15 +11,6 @@ import { allRows } from '@/lib/supabase/all-rows'
 // Every public read is cached and tagged. Admin saves call updateTag(<tag>)
 // so changes appear straight away.
 
-/** For lookups with no local fallback (blog posts, audio, novenas, chaplets, ebooks, the
- *  church directory): tell a real "not found" apart from "Supabase didn't answer" — the second
- *  must not look like a 404 to a visitor or to search engines. src/app/(site)/error.tsx shows a
- *  plain "try again shortly" page for this instead. Saints and prayers already have their own
- *  non-Supabase fallback, so they don't need this. */
-function throwIfFailed(error: { message: string } | null): void {
-  if (error) throw new Error(`Supabase query failed: ${error.message}`)
-}
-
 const DEFAULT_SETTINGS: Settings = {
   site_name: 'Catholic My Pride',
   tagline: 'Apostolate',
@@ -142,8 +133,7 @@ export async function getPost(slug: string): Promise<Post | null> {
   cacheTag('posts', `post:${slug}`)
   const db = publicClient()
   if (!db) return null
-  const { data, error } = await db.from('posts').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
-  throwIfFailed(error)
+  const { data } = await db.from('posts').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
   return (data as Post) ?? null
 }
 
@@ -176,8 +166,7 @@ export async function getSong(slug: string): Promise<Song | null> {
   cacheTag('songs', `song:${slug}`)
   const db = publicClient()
   if (!db) return null
-  const { data, error } = await db.from('songs').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
-  throwIfFailed(error)
+  const { data } = await db.from('songs').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
   return (data as Song) ?? null
 }
 
@@ -230,8 +219,7 @@ export async function getNovena(slug: string): Promise<Novena | null> {
   cacheTag('novenas', `novena:${slug}`)
   const db = publicClient()
   if (!db) return null
-  const { data, error } = await db.from('novenas').select('*, days:novena_days(*)').eq('slug', slug).maybeSingle()
-  throwIfFailed(error)
+  const { data } = await db.from('novenas').select('*, days:novena_days(*)').eq('slug', slug).maybeSingle()
   if (!data) return null
   const n = data as Novena
   n.days = (n.days ?? []).sort((a, b) => a.day - b.day)
@@ -331,8 +319,7 @@ export async function getChaplet(slug: string): Promise<Chaplet | null> {
   cacheTag('chaplets', `chaplet:${slug}`)
   const db = publicClient()
   if (!db) return null
-  const { data, error } = await db.from('chaplets').select('*').eq('slug', slug).maybeSingle()
-  throwIfFailed(error)
+  const { data } = await db.from('chaplets').select('*').eq('slug', slug).maybeSingle()
   return (data as Chaplet) ?? null
 }
 
@@ -353,8 +340,7 @@ export async function getBook(slug: string): Promise<Book | null> {
   cacheTag('books', `book:${slug}`)
   const db = publicClient()
   if (!db) return null
-  const { data, error } = await db.from('books').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
-  throwIfFailed(error)
+  const { data } = await db.from('books').select('*, category:categories(*)').eq('slug', slug).maybeSingle()
   return (data as Book) ?? null
 }
 
@@ -371,9 +357,8 @@ export async function getChurches(): Promise<Church[]> {
     const full = await allRows((a, b) => db.from('churches').select(`${cols}${extra}, diocese:dioceses(*)`).not('diocese_id', 'is', null).eq('status', 'published').order('name').order('id').range(a, b))
     if (!full.error) return (full.data as unknown as Church[]) ?? []
   }
-  const last = await allRows((a, b) => db.from('churches').select('id, name, address, map_url, deanery, diocese_id, diocese:dioceses(*)').not('diocese_id', 'is', null).order('name').order('id').range(a, b))
-  throwIfFailed(last.error)
-  return (last.data as unknown as Church[]) ?? []
+  const { data } = await allRows((a, b) => db.from('churches').select('id, name, address, map_url, deanery, diocese_id, diocese:dioceses(*)').not('diocese_id', 'is', null).order('name').order('id').range(a, b))
+  return (data as unknown as Church[]) ?? []
 }
 
 /** Every published archdiocese, diocese and other jurisdiction, for the directory pages. */
@@ -383,8 +368,7 @@ export async function getDioceses(): Promise<Diocese[]> {
   cacheTag('churches')
   const db = publicClient()
   if (!db) return []
-  const { data, error } = await allRows((a, b) => db.from('dioceses').select('*').order('name').order('id').range(a, b))
-  throwIfFailed(error)
+  const { data } = await allRows((a, b) => db.from('dioceses').select('*').order('name').order('id').range(a, b))
   return (data as Diocese[]) ?? []
 }
 
@@ -394,8 +378,7 @@ export async function getDirectoryRegions(): Promise<Region[]> {
   cacheTag('churches')
   const db = publicClient()
   if (!db) return []
-  const { data, error } = await allRows((a, b) => db.from('directory_regions').select('id, continent, country, province, total_provinces, total_dioceses, total_parishes, total_priests, catholic_population, bio').order('id').range(a, b))
-  throwIfFailed(error)
+  const { data } = await allRows((a, b) => db.from('directory_regions').select('id, continent, country, province, total_provinces, total_dioceses, total_parishes, total_priests, catholic_population, bio').order('id').range(a, b))
   return (data as Region[]) ?? []
 }
 
