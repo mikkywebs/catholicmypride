@@ -66,7 +66,7 @@ export async function getCategories(kind: string): Promise<Category[]> {
 /** Which sections have published content. Drives the menu, footer and home page. */
 export async function getSectionFlags() {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('content')
   const db = publicClient()
   const empty = { blog: false, songs: false, books: false, churches: false, novenas: false, readings: false, saints: false, prayers: false, chaplets: false, wall: false }
@@ -86,7 +86,7 @@ export async function getSectionFlags() {
 /** One page of the blog list, newest first, with the total for page numbers. */
 export async function getPostsPage(page: number, per: number, categorySlug?: string): Promise<{ posts: Post[]; total: number }> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('posts')
   const db = publicClient()
   if (!db) return { posts: [], total: 0 }
@@ -113,7 +113,7 @@ export async function getContributorPosts(limit = 6): Promise<Post[]> {
 
 export async function getPosts(limit = 12, categorySlug?: string): Promise<Post[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('posts')
   const db = publicClient()
   if (!db) return []
@@ -129,7 +129,7 @@ export async function getPosts(limit = 12, categorySlug?: string): Promise<Post[
 
 export async function getPost(slug: string): Promise<Post | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('posts', `post:${slug}`)
   const db = publicClient()
   if (!db) return null
@@ -139,7 +139,7 @@ export async function getPost(slug: string): Promise<Post | null> {
 
 export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('posts')
   const db = publicClient()
   if (!db) return []
@@ -152,7 +152,7 @@ export async function getRelatedPosts(post: Post, limit = 3): Promise<Post[]> {
 // ---------- Songs ----------
 export async function getSongs(limit = 50): Promise<Song[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('songs')
   const db = publicClient()
   if (!db) return []
@@ -162,7 +162,7 @@ export async function getSongs(limit = 50): Promise<Song[]> {
 
 export async function getSong(slug: string): Promise<Song | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('songs', `song:${slug}`)
   const db = publicClient()
   if (!db) return null
@@ -173,7 +173,7 @@ export async function getSong(slug: string): Promise<Song | null> {
 // ---------- Mass readings ----------
 export async function getReading(date: string): Promise<Reading | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('readings', `reading:${date}`)
   const db = publicClient()
   if (!db) return lectionaryReading(date)
@@ -184,7 +184,7 @@ export async function getReading(date: string): Promise<Reading | null> {
 
 export async function getRecentReadings(limit = 14): Promise<Pick<Reading, 'date' | 'title' | 'gospel_ref'>[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('hours') // depends on today's date
   cacheTag('readings')
   const db = publicClient()
   if (!db) return []
@@ -205,7 +205,7 @@ export async function getRecentReadings(limit = 14): Promise<Pick<Reading, 'date
 // ---------- Novenas ----------
 export async function getNovenas(): Promise<Novena[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('novenas')
   const db = publicClient()
   if (!db) return []
@@ -215,7 +215,7 @@ export async function getNovenas(): Promise<Novena[]> {
 
 export async function getNovena(slug: string): Promise<Novena | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('novenas', `novena:${slug}`)
   const db = publicClient()
   if (!db) return null
@@ -230,7 +230,7 @@ export async function getNovena(slug: string): Promise<Novena | null> {
 /** Every saint celebrated on a date: those you saved, plus the calendar's others. Most important first. */
 export async function getSaintsForDate(date: string): Promise<Saint[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('saints')
   const db = publicClient()
   const saved = db ? (((await db.from('saints').select('*').eq('show_on', date)).data ?? []) as Saint[]) : []
@@ -242,7 +242,7 @@ export async function getSaintsForDate(date: string): Promise<Saint[]> {
 
 export async function getSaintForDate(date: string): Promise<Saint | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('saints')
   // Days with no saint or feast in the calendar return nothing: the day's readings take the space instead.
   return (await getSaintsForDate(date))[0] ?? null
@@ -250,7 +250,7 @@ export async function getSaintForDate(date: string): Promise<Saint | null> {
 
 export async function getSaint(slug: string): Promise<Saint | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('saints', `saint:${slug}`)
   const db = publicClient()
   if (db) {
@@ -263,7 +263,7 @@ export async function getSaint(slug: string): Promise<Saint | null> {
 /** Saints of the days before a date (one per day, the main celebration). */
 export async function getSaintsAround(date: string): Promise<Saint[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('saints')
   const out: Saint[] = []
   for (let i = 1; i <= 10 && out.length < 4; i++) {
@@ -277,7 +277,7 @@ export async function getSaintsAround(date: string): Promise<Saint[]> {
 // ---------- Prayers ----------
 export async function getPrayers(): Promise<Prayer[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('prayers')
   const db = publicClient()
   if (!db) return []
@@ -287,7 +287,7 @@ export async function getPrayers(): Promise<Prayer[]> {
 
 export async function getPrayer(slug: string): Promise<Prayer | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('prayers', `prayer:${slug}`)
   const db = publicClient()
   if (!db) { const d = dateFromPrayerSlug(slug); return d ? dailyPrayerFor(d) : null }
@@ -305,7 +305,7 @@ export async function getDailyPrayer(date: string): Promise<Prayer | null> {
 // ---------- Chaplets ----------
 export async function getChaplets(): Promise<Chaplet[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('chaplets')
   const db = publicClient()
   if (!db) return []
@@ -315,7 +315,7 @@ export async function getChaplets(): Promise<Chaplet[]> {
 
 export async function getChaplet(slug: string): Promise<Chaplet | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('chaplets', `chaplet:${slug}`)
   const db = publicClient()
   if (!db) return null
@@ -326,7 +326,7 @@ export async function getChaplet(slug: string): Promise<Chaplet | null> {
 // ---------- Books ----------
 export async function getBooks(): Promise<Book[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('books')
   const db = publicClient()
   if (!db) return []
@@ -336,7 +336,7 @@ export async function getBooks(): Promise<Book[]> {
 
 export async function getBook(slug: string): Promise<Book | null> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('books', `book:${slug}`)
   const db = publicClient()
   if (!db) return null
@@ -399,7 +399,7 @@ export async function getReviews(subjectType: Review['subject_type'], subjectId:
 // ---------- Prayer wall ----------
 export async function getPrayerWall(limit = 40): Promise<PublicPrayerRequest[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('prayer-wall')
   const db = publicClient()
   if (!db) return []
