@@ -22,7 +22,7 @@ const byTopic = (a: { topic: string; question: string }, b: { topic: string; que
 
 export async function getFaqs(): Promise<Faq[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('faqs')
   const db = publicClient()
   if (db) {
@@ -38,7 +38,7 @@ export async function getFaq(slug: string): Promise<Faq | null> {
 
 export async function getQuizBank(): Promise<QuizQuestion[]> {
   'use cache'
-  cacheLife('minutes')
+  cacheLife('days')
   cacheTag('quiz')
   const db = publicClient()
   if (db) {
