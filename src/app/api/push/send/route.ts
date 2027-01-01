@@ -40,7 +40,9 @@ export async function GET(req: NextRequest) {
     if (!due || s.last_key === due.key) return
     const p = prayers.find((x) => x.id === due.id)!
     const time = clock(p.times.find((t) => due.key.includes(`T${t}:`)) ?? p.times[0])
-    const payload = JSON.stringify({ title: `${time} · ${p.title}`, body: 'It is time to pray. Tap to pray with us.', url: `/?pray=${encodeURIComponent(p.slug)}`, tag: due.key })
+    // Varying the body per prayer (not one fixed line repeated for every send) avoids the
+    // byte-identical-notification pattern that Chrome's spam classifier watches for.
+    const payload = JSON.stringify({ title: `${time} · ${p.title}`, body: `Time for ${p.title}. Tap to pray with us.`, url: `/?pray=${encodeURIComponent(p.slug)}`, tag: due.key })
     try {
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 600, urgency: 'high' })
       sent++
